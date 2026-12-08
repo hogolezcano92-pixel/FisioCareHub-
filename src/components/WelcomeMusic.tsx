@@ -129,7 +129,7 @@ export default function WelcomeMusic() {
   return (
     <>
       <div
-        className="pointer-events-none fixed inset-0 z-[80] overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-[5] overflow-hidden"
         aria-hidden="true"
       >
         {bursts.map((burst, burstIndex) => (
@@ -167,7 +167,7 @@ export default function WelcomeMusic() {
         type="button"
         onClick={toggleMusic}
         disabled={!isPlayerReady}
-        className="fixed bottom-5 right-4 z-[120] flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl transition hover:bg-slate-900 disabled:cursor-wait disabled:opacity-70 sm:right-6"
+        className="fixed bottom-5 right-4 z-[60] flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl transition hover:bg-slate-900 disabled:cursor-wait disabled:opacity-70 sm:right-6"
         aria-label={isPlaying ? 'Pausar trilha sonora' : 'Entrar com música'}
       >
         <Headphones size={17} className={isPlaying ? 'text-emerald-400' : 'text-sky-300'} />
