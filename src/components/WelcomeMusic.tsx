@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 const TRACKS = [
@@ -10,6 +10,7 @@ type SpotifyController = {
   loadUri: (uri: string) => void;
   play?: () => void;
   pause: () => void;
+  seek?: (seconds: number) => void;
   destroy: () => void;
   addListener: (event: string, callback: (event: any) => void) => void;
 };
@@ -34,6 +35,7 @@ export default function WelcomeMusic() {
   const embedRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyController | null>(null);
   const visitorInteractedRef = useRef(false);
+  const startedRef = useRef(false);
 
   useEffect(() => {
     if (!embedRef.current) return;
@@ -57,22 +59,9 @@ export default function WelcomeMusic() {
             'allow',
             'autoplay; encrypted-media; fullscreen; picture-in-picture',
           );
-          controller.addListener('ready', () => {
-            // Tenta autoplay. Se o navegador bloquear, a primeira interação natural
-            // do visitante com a página tentará liberar o áudio.
-            try {
-              controller.play?.();
-            } catch {
-              // Bloqueio de autoplay é esperado em alguns navegadores.
-            }
-            if (visitorInteractedRef.current) {
-              try {
-                controller.play?.();
-              } catch {
-                // O navegador continua podendo exigir uma interação posterior.
-              }
-            }
-          });
+          if (visitorInteractedRef.current && !startedRef.current) {
+            startMusicOnce(controller);
+          }
         },
       );
     };
@@ -102,18 +91,34 @@ export default function WelcomeMusic() {
     };
   }, []);
 
+  const startMusicOnce = (controller: SpotifyController) => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    try {
+      // Sempre posiciona a faixa no começo e toca apenas uma vez.
+      controller.seek?.(0);
+      controller.play?.();
+      window.setTimeout(() => {
+        try {
+          controller.pause();
+        } catch {
+          // O player pode já ter sido encerrado.
+        }
+      }, 10_000);
+    } catch {
+      // Alguns navegadores podem bloquear a reprodução incorporada.
+    }
+  };
+
   useEffect(() => {
     const tryStartFromVisitorGesture = () => {
+      if (startedRef.current) return;
       visitorInteractedRef.current = true;
-      try {
-        controllerRef.current?.play?.();
-      } catch {
-        // Alguns navegadores podem continuar bloqueando a reprodução incorporada.
-      }
+      const controller = controllerRef.current;
+      if (controller) startMusicOnce(controller);
     };
 
-    // Sem botão: qualquer toque/clique ou tecla usado naturalmente na página
-    // pode liberar a música quando o navegador exigir interação.
+    // O primeiro toque/clique ou tecla inicia a música. Os próximos não reiniciam.
     document.addEventListener('pointerdown', tryStartFromVisitorGesture, true);
     document.addEventListener('keydown', tryStartFromVisitorGesture, true);
     return () => {
@@ -166,7 +171,6 @@ export default function WelcomeMusic() {
         aria-hidden="true"
         className="pointer-events-none fixed bottom-0 left-0 h-[152px] w-[300px] overflow-hidden opacity-0"
       />
-
     </>
   );
 }
