@@ -4,6 +4,11 @@ import { motion } from 'framer-motion';
 const TRACKS = [
   { id: '28NPcNeqfiZHaM33CAQN2B', title: 'Instrumental (Piano Music)', artist: 'Instrumental' },
   { id: '6tyXqCkS0KJpWOZt6qvn4X', title: 'Soft Piano (Instrumental Music)', artist: 'Meditation Relax Club' },
+  { id: '0XSk3B16JkA5dzkdyFkfps', title: 'Instrumental Piano Music', artist: 'Peaceful Piano' },
+  { id: '5W0puIN0gsOI2VKv3ip9pe', title: 'Solo Piano', artist: 'Peaceful Piano' },
+  { id: '4j7gy3DssElZC0XLNNWfKF', title: 'Releasing Season', artist: 'Background Instrumental Music Collective' },
+  { id: '0JyDgV3Wz9FPwRDaWY0ww1', title: 'Placidity Leaves', artist: 'Background Instrumental Music Collective' },
+  { id: '72U4Yq8aRbuQjCFVf1BXXb', title: 'Ambient Sunshine, Pt. 20', artist: 'Instrumental' },
 ];
 
 type SpotifyController = {
@@ -89,7 +94,7 @@ export default function WelcomeMusic() {
                 } catch {
                   // O player pode já ter sido encerrado.
                 }
-              }, 20_000);
+              }, 60_000);
             }
           });
         },
