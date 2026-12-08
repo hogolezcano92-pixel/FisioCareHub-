@@ -35,8 +35,10 @@ export default function WelcomeMusic() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
+  const [needsTap, setNeedsTap] = useState(false);
   const embedRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyController | null>(null);
+  const playbackStartedRef = useRef(false);
 
   useEffect(() => {
     if (!embedRef.current) return;
@@ -60,11 +62,30 @@ export default function WelcomeMusic() {
             'allow',
             'autoplay; encrypted-media; fullscreen; picture-in-picture',
           );
-          controller.addListener('ready', () => setIsPlayerReady(true));
-          controller.addListener('playback_started', () => setIsPlaying(true));
+          controller.addListener('ready', () => {
+            setIsPlayerReady(true);
+            // Tenta iniciar automaticamente; o navegador pode exigir um gesto do visitante.
+            try {
+              controller.play?.();
+            } catch {
+              // O convite de um toque será exibido caso o navegador bloqueie o áudio.
+            }
+            window.setTimeout(() => {
+              if (!playbackStartedRef.current) setNeedsTap(true);
+            }, 2500);
+          });
+          controller.addListener('playback_started', () => {
+            playbackStartedRef.current = true;
+            setNeedsTap(false);
+            setIsPlaying(true);
+          });
           controller.addListener('playback_update', (event) => {
             const { position, isPaused } = event.data || {};
             setIsPlaying(!isPaused);
+            if (!isPaused) {
+              playbackStartedRef.current = true;
+              setNeedsTap(false);
+            }
             if (!isPaused && typeof position === 'number' && position >= 30000) {
               controller.pause();
               setIsPlaying(false);
@@ -102,6 +123,7 @@ export default function WelcomeMusic() {
   const startMusic = () => {
     if (!isPlayerReady || !controllerRef.current) return;
     setHasStarted(true);
+    setNeedsTap(false);
     try {
       controllerRef.current.play?.();
     } catch {
@@ -176,9 +198,11 @@ export default function WelcomeMusic() {
             ? 'Preparando música...'
             : isPlaying
               ? 'Pausar trilha sonora'
-              : hasStarted
-                ? 'Tocar trilha sonora'
-                : 'Entrar com música'}
+              : needsTap
+                ? 'Toque para ativar o som'
+                : hasStarted
+                  ? 'Tentar música novamente'
+                  : 'Preparando experiência sonora...'}
         </span>
       </button>
     </>
