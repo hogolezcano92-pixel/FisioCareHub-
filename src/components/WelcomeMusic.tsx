@@ -157,9 +157,11 @@ export default function WelcomeMusic() {
     };
 
     // O primeiro toque/clique ou tecla inicia a música. Os próximos não reiniciam.
+    document.addEventListener('touchstart', tryStartFromVisitorGesture, { capture: true, passive: true });
     document.addEventListener('pointerdown', tryStartFromVisitorGesture, true);
     document.addEventListener('keydown', tryStartFromVisitorGesture, true);
     return () => {
+      document.removeEventListener('touchstart', tryStartFromVisitorGesture, true);
       document.removeEventListener('pointerdown', tryStartFromVisitorGesture, true);
       document.removeEventListener('keydown', tryStartFromVisitorGesture, true);
     };
@@ -167,10 +169,12 @@ export default function WelcomeMusic() {
 
   const bursts = [
     { left: '16%', top: '24%', color: '#38bdf8', delay: 0 },
-    { left: '82%', top: '20%', color: '#f472b6', delay: 0.45 },
-    { left: '52%', top: '14%', color: '#facc15', delay: 0.9 },
-    { left: '28%', top: '72%', color: '#a78bfa', delay: 1.35 },
-    { left: '76%', top: '68%', color: '#34d399', delay: 1.8 },
+    { left: '82%', top: '20%', color: '#f472b6', delay: 1.2 },
+    { left: '52%', top: '14%', color: '#facc15', delay: 2.4 },
+    { left: '28%', top: '72%', color: '#a78bfa', delay: 3.6 },
+    { left: '76%', top: '68%', color: '#34d399', delay: 4.8 },
+    { left: '8%', top: '56%', color: '#fb923c', delay: 6 },
+    { left: '90%', top: '48%', color: '#e879f9', delay: 7.2 },
   ];
 
   return (
@@ -196,7 +200,7 @@ export default function WelcomeMusic() {
                     opacity: [0, 1, 0],
                     scale: [0.2, 1.15, 0],
                   }}
-                  transition={{ duration: 1.25, delay: burst.delay, ease: 'easeOut' }}
+                  transition={{ duration: 1.8, delay: burst.delay, ease: 'easeOut' }}
                 />
               );
             })}
