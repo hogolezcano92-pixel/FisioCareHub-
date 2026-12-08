@@ -247,7 +247,7 @@ export default function Home() {
   };
 
   return (
-    <div className="fisio-home bg-[#FAF8FF] dark:bg-[#0B0F19] transition-colors duration-300 selection:bg-blue-500/30">
+    <div className="fisio-home relative isolate bg-[#FAF8FF] dark:bg-[#0B0F19] transition-colors duration-300 selection:bg-blue-500/30">
       <AnimatedBackground />
 
             <style>{`
