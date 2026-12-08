@@ -58,7 +58,6 @@ import DesktopTopBar from './components/DesktopTopBar';
 import BottomNavigation from './components/BottomNavigation';
 import IncomingVideoCallListener from './components/IncomingVideoCallListener';
 import WelcomeVideoModal from './components/WelcomeVideoModal';
-import WelcomeMusic from './components/WelcomeMusic';
 import { preloadOnboardingCriticalAssets } from './utils/preloadOnboardingAssets';
 
 // Lazy Components
@@ -772,7 +771,6 @@ function AppContent() {
       <Toaster position="top-right" richColors closeButton />
       <IncomingVideoCallListener />
       <WelcomeVideoModal userId={user?.id} userRole={profile?.tipo_usuario} />
-      {isLandingPage && <WelcomeMusic />}
 
       <ErrorBoundary>
         {showSidebar && <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />}
