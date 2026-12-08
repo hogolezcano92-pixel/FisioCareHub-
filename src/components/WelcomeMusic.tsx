@@ -34,11 +34,11 @@ declare global {
 
 export default function WelcomeMusic() {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
   const selectedTrackRef = useRef(TRACKS[0]);
   const embedRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyController | null>(null);
-  const playRequestedRef = useRef(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -69,18 +69,14 @@ export default function WelcomeMusic() {
             return;
           }
           controllerRef.current = controller;
-          controller.addListener('ready', () => {
-            // Tenta iniciar automaticamente; alguns navegadores exigem um toque do visitante.
-            if (playRequestedRef.current) {
-              try { controller.play?.(); } catch { /* o navegador pode bloquear */ }
-            } else {
-              try { controller.play?.(); } catch { /* autoplay é opcional */ }
-            }
-          });
-          controller.addListener('playback_started', () => {
-            playRequestedRef.current = false;
-            setIsPlaying(true);
-          });
+          // Permite autoplay delegado no iframe; a reprodução com som ainda depende
+          // do toque real do visitante em Safari e Chrome.
+          embedRef.current?.querySelector('iframe')?.setAttribute(
+            'allow',
+            'autoplay; encrypted-media; fullscreen; picture-in-picture',
+          );
+          controller.addListener('ready', () => setIsPlayerReady(true));
+          controller.addListener('playback_started', () => setIsPlaying(true));
           controller.addListener('playback_update', (event) => {
             const { position, isPaused } = event.data || {};
             setIsPlaying(!isPaused);
@@ -119,11 +115,12 @@ export default function WelcomeMusic() {
   }, []);
 
   const startMusic = () => {
-    playRequestedRef.current = true;
+    // A chamada ocorre diretamente no gesto do visitante, depois que o player está pronto.
+    if (!isPlayerReady || !controllerRef.current) return;
     try {
-      controllerRef.current?.play?.();
+      controllerRef.current.play?.();
     } catch {
-      // Alguns navegadores podem bloquear a reprodução automática.
+      // O navegador ainda pode exigir uma nova interação.
     }
   };
 
@@ -217,13 +214,14 @@ export default function WelcomeMusic() {
               <motion.button
                 type="button"
                 onClick={enterWithMusic}
+                disabled={!isPlayerReady}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 2.25, duration: 0.65 }}
-                className="mt-9 inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_35px_rgba(56,189,248,0.16)] backdrop-blur-md transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-sky-300"
+                className="mt-9 inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_35px_rgba(56,189,248,0.16)] backdrop-blur-md transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-sky-300 disabled:cursor-wait disabled:opacity-50"
               >
                 <Headphones size={17} className="text-sky-200" />
-                Entrar com música
+                {isPlayerReady ? 'Entrar com música' : 'Preparando trilha sonora...'}
               </motion.button>
               <motion.p
                 initial={{ opacity: 0 }}
@@ -247,11 +245,12 @@ export default function WelcomeMusic() {
         <button
           type="button"
           onClick={toggleMusic}
-          className="fixed bottom-5 right-4 z-[120] flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl transition hover:bg-slate-900 sm:right-6"
+          disabled={!isPlayerReady}
+          className="fixed bottom-5 right-4 z-[120] flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl transition hover:bg-slate-900 disabled:cursor-wait disabled:opacity-60 sm:right-6"
           aria-label={isPlaying ? "Pausar trilha sonora" : "Tocar trilha sonora"}
         >
           <Headphones size={17} className="text-emerald-400" />
-          <span>{isPlaying ? "Pausar trilha sonora" : "Tocar trilha sonora"}</span>
+          <span>{!isPlayerReady ? "Preparando música..." : isPlaying ? "Pausar trilha sonora" : "Tocar trilha sonora"}</span>
         </button>
       )}
     </>
