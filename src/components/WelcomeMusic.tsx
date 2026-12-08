@@ -42,6 +42,22 @@ export default function WelcomeMusic() {
   useEffect(() => {
     if (!embedRef.current) return;
 
+    // Sorteia uma faixa por visita e evita repetir a última escolhida.
+    let lastTrackId = '';
+    try {
+      lastTrackId = window.localStorage.getItem('fch_last_welcome_track') || '';
+    } catch {
+      // Armazenamento pode estar indisponível em navegação privada.
+    }
+    const availableTracks = TRACKS.filter((track) => track.id !== lastTrackId);
+    const trackPool = availableTracks.length > 0 ? availableTracks : TRACKS;
+    const selectedTrack = trackPool[Math.floor(Math.random() * trackPool.length)];
+    try {
+      window.localStorage.setItem('fch_last_welcome_track', selectedTrack.id);
+    } catch {
+      // A seleção aleatória continua funcionando sem persistência.
+    }
+
     let cancelled = false;
     let script = document.querySelector<HTMLScriptElement>('script[data-fch-spotify-iframe]');
     const previousReady = window.onSpotifyIframeApiReady;
@@ -50,7 +66,7 @@ export default function WelcomeMusic() {
       if (cancelled || !embedRef.current || controllerRef.current) return;
       api.createController(
         embedRef.current,
-        { uri: `spotify:track:${TRACKS[0].id}`, width: '100%', height: '152' },
+        { uri: `spotify:track:${selectedTrack.id}`, width: '100%', height: '152' },
         (controller) => {
           if (cancelled) {
             controller.destroy();
@@ -72,7 +88,7 @@ export default function WelcomeMusic() {
                 } catch {
                   // O player pode já ter sido encerrado.
                 }
-              }, 10_000);
+              }, 20_000);
             }
           });
         },
