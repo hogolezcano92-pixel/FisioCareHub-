@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 const TRACKS = [
-  { id: '1XTfyWvUgVlZo8iVq3i9Qb', title: 'Far Away', artist: 'Serenade Studio' },
-  { id: '2jSG5zNdHpSBbYX8HLt7rY', title: 'The Reason (Rock Cover)', artist: 'Serenade Studio' },
+  { id: '28NPcNeqfiZHaM33CAQN2B', title: 'Instrumental (Piano Music)', artist: 'Instrumental' },
+  { id: '6tyXqCkS0KJpWOZt6qvn4X', title: 'Soft Piano (Instrumental Music)', artist: 'Meditation Relax Club' },
 ];
 
 type SpotifyController = {
