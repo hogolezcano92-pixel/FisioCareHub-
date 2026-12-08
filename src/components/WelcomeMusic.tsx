@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 const TRACKS = [
-  { id: '28NPcNeqfiZHaM33CAQN2B', title: 'Instrumental (Piano Music)', artist: 'Instrumental' },
-  { id: '6tyXqCkS0KJpWOZt6qvn4X', title: 'Soft Piano (Instrumental Music)', artist: 'Meditation Relax Club' },
-  { id: '0XSk3B16JkA5dzkdyFkfps', title: 'Instrumental Piano Music', artist: 'Peaceful Piano' },
-  { id: '5W0puIN0gsOI2VKv3ip9pe', title: 'Solo Piano', artist: 'Peaceful Piano' },
-  { id: '4j7gy3DssElZC0XLNNWfKF', title: 'Releasing Season', artist: 'Background Instrumental Music Collective' },
-  { id: '0JyDgV3Wz9FPwRDaWY0ww1', title: 'Placidity Leaves', artist: 'Background Instrumental Music Collective' },
-  { id: '72U4Yq8aRbuQjCFVf1BXXb', title: 'Ambient Sunshine, Pt. 20', artist: 'Instrumental' },
+  { id: '7x7m8RV22vCOd552mceSOP', title: 'Romantic (Slow Music)', artist: 'Instrumental Music Academy' },
+  { id: '2DBQOVW9wHi8rCS5SfS7y6', title: 'Gymnopedie No. 1', artist: 'Love Songs' },
+  { id: '7wQ36k6uKfDFManZauYaNC', title: 'Piano Notes', artist: 'Instrumental Music Academy' },
+  { id: '6vpMjs3xpLmKj7whNaXuEt', title: 'Romantic Piano Music', artist: 'Classical Study Music' },
+  { id: '2tGkKTMx5elDEnFSCP5MB3', title: 'Release', artist: 'Piano Pianissimo' },
+  { id: '52ocS3UMWpJQcrfJvIqara', title: 'Soulmate', artist: 'Andrea Vanzo' },
+  { id: '67PntYf5G1anxgUpOWBl99', title: 'When You Love Someone (Piano Version)', artist: 'Pianaura' },
 ];
 
 type SpotifyController = {
