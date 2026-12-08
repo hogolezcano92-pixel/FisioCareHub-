@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Headphones, Sparkles, Volume2 } from 'lucide-react';
+import { Headphones, Sparkles } from 'lucide-react';
 import Logo from './Logo';
 
 const TRACKS = [
