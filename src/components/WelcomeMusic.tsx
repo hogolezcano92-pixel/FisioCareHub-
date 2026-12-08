@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Headphones, Sparkles } from 'lucide-react';
+import { Headphones, Sparkles, Volume2 } from 'lucide-react';
 import Logo from './Logo';
 
 const TRACKS = [
@@ -39,13 +39,6 @@ export default function WelcomeMusic() {
   const selectedTrackRef = useRef(TRACKS[0]);
   const embedRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyController | null>(null);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setShowIntro(false);
-    }, 4600);
-    return () => window.clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
     if (!embedRef.current) return;
@@ -125,8 +118,8 @@ export default function WelcomeMusic() {
   };
 
   const enterWithMusic = () => {
-    setShowIntro(false);
     startMusic();
+    setShowIntro(false);
   };
 
   const toggleMusic = () => {
@@ -160,6 +153,47 @@ export default function WelcomeMusic() {
               animate={{ x: [0, -28, 0], y: [0, -20, 0], scale: [1.1, 0.92, 1.1] }}
               transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
             />
+
+            {/* Fogos coloridos: explosões radiais em três pontos da abertura */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+              {[
+                { left: '18%', top: '25%', color: '#38bdf8', delay: 0 },
+                { left: '82%', top: '22%', color: '#f472b6', delay: 0.8 },
+                { left: '50%', top: '12%', color: '#facc15', delay: 1.6 },
+                { left: '28%', top: '72%', color: '#a78bfa', delay: 2.4 },
+                { left: '76%', top: '68%', color: '#34d399', delay: 3.2 },
+              ].map((burst, burstIndex) => (
+                <div key={burstIndex} className="absolute" style={{ left: burst.left, top: burst.top }}>
+                  <motion.div
+                    className="absolute h-3 w-3 rounded-full"
+                    style={{ backgroundColor: burst.color, boxShadow: `0 0 24px 8px ${burst.color}` }}
+                    animate={{ opacity: [0, 1, 0], scale: [0.2, 1.5, 0.1] }}
+                    transition={{ duration: 1.5, delay: burst.delay, repeat: Infinity, repeatDelay: 2.2, ease: 'easeOut' }}
+                  />
+                  {Array.from({ length: 18 }, (_, particle) => {
+                    const angle = (particle / 18) * Math.PI * 2;
+                    const distance = 48 + ((particle * 17 + burstIndex * 11) % 55);
+                    return (
+                      <motion.span
+                        key={particle}
+                        className="absolute h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: burst.color, boxShadow: `0 0 10px 2px ${burst.color}` }}
+                        initial={{ x: 0, y: 0, opacity: 0, scale: 0.3 }}
+                        animate={{
+                          x: Math.cos(angle) * distance,
+                          y: Math.sin(angle) * distance,
+                          opacity: [0, 1, 0],
+                          scale: [0.3, 1.2, 0],
+                        }}
+                        transition={{ duration: 1.35, delay: burst.delay + 0.08, repeat: Infinity, repeatDelay: 2.35, ease: 'easeOut' }}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_25%,rgba(2,8,23,0.3)_100%)]" />
+            </div>
+
             <div className="pointer-events-none absolute inset-0 opacity-30">
               {Array.from({ length: 18 }, (_, i) => (
                 <motion.span
@@ -214,14 +248,13 @@ export default function WelcomeMusic() {
               <motion.button
                 type="button"
                 onClick={enterWithMusic}
-                disabled={!isPlayerReady}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 2.25, duration: 0.65 }}
                 className="mt-9 inline-flex items-center gap-2 rounded-full border border-sky-200/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white shadow-[0_0_35px_rgba(56,189,248,0.16)] backdrop-blur-md transition hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-sky-300 disabled:cursor-wait disabled:opacity-50"
               >
                 <Headphones size={17} className="text-sky-200" />
-                {isPlayerReady ? 'Entrar com música' : 'Preparando trilha sonora...'}
+                Entrar com música
               </motion.button>
               <motion.p
                 initial={{ opacity: 0 }}
@@ -229,8 +262,15 @@ export default function WelcomeMusic() {
                 transition={{ delay: 2.7, duration: 0.6 }}
                 className="mt-4 text-[10px] tracking-wide text-slate-500"
               >
-                A experiência começa em instantes
+                Toque para entrar e iniciar sua trilha sonora
               </motion.p>
+              <button
+                type="button"
+                onClick={() => setShowIntro(false)}
+                className="mt-4 rounded-full px-5 py-2 text-xs font-medium text-slate-300/80 transition hover:text-white"
+              >
+                Entrar sem música
+              </button>
             </div>
           </motion.div>
         )}
