@@ -21,6 +21,8 @@ type SpotifyIframeApi = {
   ) => void;
 };
 
+let spotifyIframeApi: SpotifyIframeApi | null = null;
+
 declare global {
   interface Window {
     onSpotifyIframeApiReady?: (api: SpotifyIframeApi) => void;
@@ -74,24 +76,21 @@ export default function WelcomeMusic() {
       );
     };
 
-    window.onSpotifyIframeApiReady = initialize;
+    if (spotifyIframeApi) {
+      initialize(spotifyIframeApi);
+    } else {
+      window.onSpotifyIframeApiReady = (api) => {
+        spotifyIframeApi = api;
+        initialize(api);
+      };
+    }
 
-    if (!script) {
+    if (!script && !spotifyIframeApi) {
       script = document.createElement('script');
       script.src = 'https://open.spotify.com/embed/iframe-api/v1';
       script.async = true;
       script.dataset.fchSpotifyIframe = 'true';
       document.body.appendChild(script);
-    } else {
-      // The API may already be loaded; its callback is invoked when it becomes available.
-      const retry = window.setInterval(() => {
-        const api = (window as any).SpotifyIframeApi as SpotifyIframeApi | undefined;
-        if (api) {
-          window.clearInterval(retry);
-          initialize(api);
-        }
-      }, 250);
-      window.setTimeout(() => window.clearInterval(retry), 8000);
     }
 
     return () => {
@@ -114,7 +113,7 @@ export default function WelcomeMusic() {
       {isOpen ? (
         <section
           aria-label="Trilha sonora do FisioCareHub"
-          className="w-[min( calc(100vw - 2rem), 360px)] rounded-2xl border border-white/10 bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur-xl"
+          className="w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur-xl"
         >
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
