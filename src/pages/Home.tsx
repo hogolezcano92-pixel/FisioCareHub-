@@ -1237,6 +1237,64 @@ export default function Home() {
             color: #2563eb !important;
           }
         }
+
+        /* FisioCareHub Premium Home — refinamento visual escopado à Home */
+        .fisio-home .home-hero-section { min-height: auto !important; overflow: clip !important; }
+        .fisio-home .home-hero-content { gap: 1.75rem !important; }
+        .fisio-home .home-hero-title { font-size: clamp(3.15rem, 11vw, 5.5rem) !important; line-height: .98 !important; letter-spacing: -.055em !important; }
+        .fisio-home .home-hero-subtitle { font-size: clamp(1rem, 2vw, 1.2rem) !important; line-height: 1.75 !important; }
+        .fisio-home .home-hero-visual { min-height: 27rem !important; }
+        .fisio-home .home-system-status-card, .fisio-home .home-vip-card { border-radius: 1.75rem !important; box-shadow: 0 22px 55px -34px rgba(15, 23, 42, .42) !important; }
+        .fisio-home .home-vip-card { padding: clamp(1.5rem, 3vw, 2.25rem) !important; }
+        .fisio-home .home-vip-card > div { gap: 1rem !important; margin-bottom: 1.25rem !important; }
+        .fisio-home .home-vip-card > div > div:first-child { width: 3.75rem !important; height: 3.75rem !important; border-radius: 1.25rem !important; }
+        .fisio-home .home-vip-card > div > div:first-child svg { width: 1.75rem; height: 1.75rem; }
+        .fisio-home .home-vip-card > div p:last-child { font-size: clamp(1.5rem, 3vw, 2rem) !important; }
+        .fisio-home .home-specialty-section, .fisio-home .home-process-section, .fisio-home .home-network-section { padding-top: clamp(3.5rem, 7vw, 6rem) !important; padding-bottom: clamp(3.5rem, 7vw, 6rem) !important; }
+        .fisio-home .home-specialty-stage { height: clamp(27rem, 48vw, 34rem) !important; border-radius: 1.75rem !important; box-shadow: 0 24px 65px -42px rgba(15, 23, 42, .55) !important; }
+        .fisio-home .home-specialty-stage > div > div:last-child { padding: clamp(1.5rem, 5vw, 4rem) !important; }
+        .fisio-home .home-benefit-card, .fisio-home .home-step-card, .fisio-home .home-professional-card, .fisio-home .home-ecosystem-card, .fisio-home .home-store-card {
+          border-radius: 1.75rem !important; box-shadow: 0 18px 48px -36px rgba(15, 23, 42, .5) !important;
+          transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease, background-color 260ms ease !important;
+        }
+        .fisio-home .home-benefit-card:hover, .fisio-home .home-step-card:hover, .fisio-home .home-professional-card:hover, .fisio-home .home-ecosystem-feature:hover { transform: translateY(-3px); }
+        .fisio-home .home-cta-card { border-radius: 2.25rem !important; }
+        .fisio-home .home-network-filters { position: relative; z-index: 20; }
+        .fisio-home .home-filter-field {
+          display: flex; align-items: center; gap: .75rem; min-width: 0; min-height: 3.5rem; padding: .75rem 1rem;
+          border: 1px solid rgba(148, 163, 184, .24); border-radius: 1rem; background: rgba(255, 255, 255, .82);
+          color: #64748b; box-shadow: 0 8px 24px -20px rgba(15, 23, 42, .35);
+          transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+        }
+        .fisio-home .home-filter-field:focus-within { border-color: rgba(37, 99, 235, .65); box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+        .fisio-home .home-filter-field input, .fisio-home .home-filter-field select { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #0f172a; font-size: .875rem; font-weight: 600; }
+        .fisio-home .home-filter-field input::placeholder { color: #94a3b8; }
+        .fisio-home .home-filter-field select { cursor: pointer; }
+        .fisio-home .home-filter-clear { min-height: 3.5rem; padding: .75rem 1rem; border: 1px solid rgba(148, 163, 184, .24); border-radius: 1rem; color: #2563eb; font-size: .8rem; font-weight: 800; background: rgba(255, 255, 255, .7); transition: background-color 200ms ease, transform 200ms ease; }
+        .fisio-home .home-filter-clear:hover { background: rgba(219, 234, 254, .8); transform: translateY(-1px); }
+        .dark .fisio-home .home-filter-field, html.dark .fisio-home .home-filter-field { background: rgba(15, 23, 42, .72); border-color: rgba(148, 163, 184, .2); color: #94a3b8; }
+        .dark .fisio-home .home-filter-field input, .dark .fisio-home .home-filter-field select, html.dark .fisio-home .home-filter-field input, html.dark .fisio-home .home-filter-field select { color: #f8fafc; }
+        .dark .fisio-home .home-filter-field input::placeholder, html.dark .fisio-home .home-filter-field input::placeholder { color: #64748b; }
+        .dark .fisio-home .home-filter-clear, html.dark .fisio-home .home-filter-clear { background: rgba(30, 41, 59, .72); border-color: rgba(148, 163, 184, .2); color: #93c5fd; }
+        @media (min-width: 1024px) {
+          .fisio-home .home-hero-section { min-height: min(86svh, 52rem) !important; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr) !important; gap: clamp(2rem, 4vw, 4.5rem) !important; padding-block: clamp(3rem, 5vw, 5rem) !important; }
+          .fisio-home .home-hero-title { font-size: clamp(4rem, 6.2vw, 6.25rem) !important; line-height: .96 !important; }
+          .fisio-home .home-hero-visual { height: clamp(30rem, 45vw, 37rem) !important; min-height: 0 !important; }
+        }
+        @media (max-width: 767px) {
+          .fisio-home .home-hero-copy { padding: 2.5rem 1.25rem 1.5rem !important; }
+          .fisio-home .home-hero-content { gap: 1.5rem !important; }
+          .fisio-home .home-hero-stats { gap: 1.25rem !important; padding-top: 1.5rem !important; }
+          .fisio-home .home-hero-visual { min-height: 25rem !important; }
+          .fisio-home .home-vip-card { left: 1rem !important; right: 1rem !important; bottom: 1rem !important; }
+          .fisio-home .home-specialty-stage { height: 29rem !important; }
+          .fisio-home .home-network-heading { margin-bottom: 1.75rem !important; }
+          .fisio-home .home-cta-card { padding: 2rem 1.25rem !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .fisio-home .home-benefit-card, .fisio-home .home-step-card, .fisio-home .home-professional-card, .fisio-home .home-ecosystem-feature, .fisio-home .home-filter-field, .fisio-home .home-filter-clear { transition: none !important; }
+        }
+
       `}</style>
       {/* Hero Section - Home Care Focus */}
       <section className="home-hero-section relative min-h-[90vh] flex flex-col lg:flex-row overflow-hidden">
@@ -1442,7 +1500,7 @@ export default function Home() {
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="group p-10 bg-slate-900/40 backdrop-blur-3xl border border-white/10 rounded-[3.5rem] shadow-2xl hover:bg-slate-900/60 transition-all duration-500"
+            className="home-benefit-card group p-8 sm:p-10 bg-slate-900/40 backdrop-blur-3xl border border-white/10 rounded-[2rem] shadow-xl hover:bg-slate-900/60 transition-all duration-300"
           >
             <div className="w-16 h-16 bg-blue-600/20 rounded-2xl flex items-center justify-center text-blue-400 mb-8 group-hover:scale-110 transition-transform">
               <Heart size={32} />
@@ -1466,7 +1524,7 @@ export default function Home() {
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="group p-10 bg-slate-900/40 backdrop-blur-3xl border border-white/10 rounded-[3.5rem] shadow-2xl hover:bg-slate-900/60 transition-all duration-500"
+            className="home-benefit-card group p-8 sm:p-10 bg-slate-900/40 backdrop-blur-3xl border border-white/10 rounded-[2rem] shadow-xl hover:bg-slate-900/60 transition-all duration-300"
           >
             <div className="w-16 h-16 bg-indigo-600/20 rounded-2xl flex items-center justify-center text-indigo-400 mb-8 group-hover:scale-110 transition-transform">
               <Stethoscope size={32} />
@@ -1488,7 +1546,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-24 lg:py-32 px-6 lg:px-20 relative overflow-hidden">
+      <section className="home-specialty-section py-16 sm:py-24 lg:py-32 px-6 lg:px-20 relative overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
           <motion.div 
             initial={{ opacity: 0, y: 30 }}
@@ -1519,7 +1577,7 @@ export default function Home() {
             </div>
           </motion.div>
 
-          <div className="home-image-showcase relative h-[600px] rounded-[4rem] overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.7)] border border-white/5">
+          <div className="home-specialty-stage home-image-showcase relative h-[600px] rounded-[2rem] overflow-hidden shadow-xl border border-white/10">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentSlide}
@@ -1579,7 +1637,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-24 lg:py-32 px-6 lg:px-20 bg-slate-900/30">
+      <section className="home-process-section py-16 sm:py-24 lg:py-32 px-6 lg:px-20 bg-slate-900/30">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-10 sm:mb-16 lg:mb-24 space-y-4 relative z-30">
             <p className="text-[10px] sm:text-[12px] font-black text-blue-500 uppercase tracking-[0.5em]">Processo Inteligente</p>
@@ -1618,7 +1676,7 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.2 }}
-                className="group relative p-10 bg-white/5 backdrop-blur-xl border border-white/10 rounded-[3rem] hover:bg-white/10 transition-all duration-500"
+                className="home-step-card group relative p-8 sm:p-10 bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] hover:bg-white/10 transition-all duration-300"
               >
                 <div className={cn(
                   "absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-[3rem]",
@@ -1640,9 +1698,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-16 sm:py-24 lg:py-32 px-6 lg:px-20">
+      <section className="home-network-section py-16 sm:py-24 lg:py-32 px-6 lg:px-20">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-16 lg:mb-20 gap-6 sm:gap-8 relative z-30">
+          <div className="home-network-heading flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-16 lg:mb-20 gap-6 sm:gap-8 relative z-30">
             <div className="space-y-4">
               <p className="text-[10px] sm:text-[12px] font-black text-blue-500 uppercase tracking-[0.4em]">Nossa Rede</p>
               <h3 className="text-4xl md:text-6xl font-display font-black text-white tracking-tighter">
@@ -1670,6 +1728,29 @@ export default function Home() {
             </div>
           </div>
           
+          <div className="home-network-filters grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(240px,0.8fr)_auto] gap-3 mb-8">
+            <label className="home-filter-field">
+              <MapPin size={18} aria-hidden="true" />
+              <input type="text" value={locationQuery} onChange={(e) => setLocationQuery(e.target.value)}
+                placeholder="Buscar por cidade ou região..." aria-label="Buscar fisioterapeutas por cidade ou região" />
+            </label>
+            <label className="home-filter-field">
+              <Filter size={18} aria-hidden="true" />
+              <select value={specialtyFilter} onChange={(e) => setSpecialtyFilter(e.target.value)}
+                aria-label="Filtrar fisioterapeutas por especialidade">
+                {specialties.map((specialty) => (
+                  <option key={specialty} value={specialty}>
+                    {specialty === 'Todos' ? 'Todas as especialidades' : specialty}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {(locationQuery || specialtyFilter !== 'Todos') && (
+              <button type="button" onClick={() => { setLocationQuery(''); setSpecialtyFilter('Todos'); }}
+                className="home-filter-clear">Limpar filtros</button>
+            )}
+          </div>
+
           <div className="mb-10 sm:mb-14">
             <StoryRail
               title="Stories dos Especialistas"
@@ -1738,7 +1819,7 @@ export default function Home() {
                         )}
                       >
                         <motion.div
-                          className="group/card relative bg-white/5 backdrop-blur-xl p-6 sm:p-8 rounded-[3.5rem] border border-white/10 hover:bg-white/10 transition-all duration-500 flex flex-col items-center text-center h-[540px] shadow-2xl overflow-hidden"
+                          className="home-professional-card group/card relative bg-white/5 backdrop-blur-xl p-6 sm:p-8 rounded-[2rem] border border-white/10 hover:bg-white/10 transition-all duration-300 flex flex-col items-center text-center h-[540px] shadow-xl overflow-hidden"
                         >
                           <div className="relative mb-5 flex-shrink-0 mt-2">
                             <div className="absolute inset-0 bg-blue-500/20 rounded-[2.5rem] blur-2xl group-hover/card:bg-blue-500/40 transition-colors" />
@@ -1849,7 +1930,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden px-6 py-14 sm:py-20 lg:py-28">
+      <section className="home-ecosystem-section relative overflow-hidden px-6 py-14 sm:py-20 lg:py-28">
         <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_20%_10%,rgba(59,130,246,0.18),transparent_30%),radial-gradient(circle_at_80%_0%,rgba(124,58,237,0.16),transparent_28%)] dark:opacity-70" />
         <div className="relative z-10 max-w-7xl mx-auto">
           <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch">
@@ -1946,7 +2027,7 @@ export default function Home() {
       <section className="py-16 sm:py-24 lg:py-32 px-6">
         <div className="max-w-7xl mx-auto relative group">
           <div className="absolute inset-0 bg-blue-600 rounded-[4rem] blur-[100px] opacity-20 group-hover:opacity-30 transition-opacity" />
-          <div className="home-cta-card relative bg-gradient-to-br from-blue-600 to-indigo-700 rounded-[4rem] p-12 md:p-24 text-center text-white overflow-hidden shadow-2xl">
+          <div className="home-cta-card relative bg-gradient-to-br from-blue-600 to-indigo-700 rounded-[2.5rem] p-8 sm:p-12 md:p-20 text-center text-white overflow-hidden shadow-xl">
             <div 
               className="absolute top-0 left-0 w-full h-full opacity-10 mix-blend-overlay" 
               style={{ backgroundImage: `url("${NOISE_SVG}")` }}
