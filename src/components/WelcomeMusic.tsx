@@ -35,18 +35,10 @@ declare global {
 export default function WelcomeMusic() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
-  const [selectedTrack, setSelectedTrack] = useState(TRACKS[0]);
-  const [isReady, setIsReady] = useState(false);
-  const [hasPausedAtLimit, setHasPausedAtLimit] = useState(false);
+  const selectedTrackRef = useRef(TRACKS[0]);
   const embedRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyController | null>(null);
-  const selectedTrackRef = useRef(selectedTrack);
-  const startedRef = useRef(false);
   const playRequestedRef = useRef(false);
-
-  useEffect(() => {
-    selectedTrackRef.current = selectedTrack;
-  }, [selectedTrack]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -78,7 +70,6 @@ export default function WelcomeMusic() {
           }
           controllerRef.current = controller;
           controller.addListener('ready', () => {
-            setIsReady(true);
             // Tenta iniciar automaticamente; alguns navegadores exigem um toque do visitante.
             if (playRequestedRef.current) {
               try { controller.play?.(); } catch { /* o navegador pode bloquear */ }
@@ -87,7 +78,6 @@ export default function WelcomeMusic() {
             }
           });
           controller.addListener('playback_started', () => {
-            startedRef.current = true;
             playRequestedRef.current = false;
             setIsPlaying(true);
           });
@@ -96,7 +86,6 @@ export default function WelcomeMusic() {
             setIsPlaying(!isPaused);
             if (!isPaused && typeof position === 'number' && position >= 30000) {
               controller.pause();
-              setHasPausedAtLimit(true);
               setIsPlaying(false);
             }
           });
@@ -126,13 +115,11 @@ export default function WelcomeMusic() {
       window.onSpotifyIframeApiReady = previousReady;
       controllerRef.current?.destroy();
       controllerRef.current = null;
-      setIsReady(false);
     };
   }, []);
 
   const startMusic = () => {
     playRequestedRef.current = true;
-    setHasPausedAtLimit(false);
     try {
       controllerRef.current?.play?.();
     } catch {
