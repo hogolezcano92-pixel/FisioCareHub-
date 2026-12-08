@@ -34,8 +34,10 @@ declare global {
 export default function WelcomeMusic() {
   const embedRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyController | null>(null);
-  const visitorInteractedRef = useRef(false);
   const startedRef = useRef(false);
+  const attemptingRef = useRef(false);
+  const retryTimerRef = useRef<number | null>(null);
+  const stopTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!embedRef.current) return;
@@ -59,9 +61,20 @@ export default function WelcomeMusic() {
             'allow',
             'autoplay; encrypted-media; fullscreen; picture-in-picture',
           );
-          if (visitorInteractedRef.current && !startedRef.current) {
-            startMusicOnce(controller);
-          }
+          controller.addListener('playback_update', (event) => {
+            if (event?.data?.isPaused === false && attemptingRef.current && !startedRef.current) {
+              startedRef.current = true;
+              attemptingRef.current = false;
+              if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
+              stopTimerRef.current = window.setTimeout(() => {
+                try {
+                  controller.pause();
+                } catch {
+                  // O player pode já ter sido encerrado.
+                }
+              }, 10_000);
+            }
+          });
         },
       );
     };
@@ -86,34 +99,31 @@ export default function WelcomeMusic() {
     return () => {
       cancelled = true;
       window.onSpotifyIframeApiReady = previousReady;
+      if (retryTimerRef.current !== null) window.clearTimeout(retryTimerRef.current);
+      if (stopTimerRef.current !== null) window.clearTimeout(stopTimerRef.current);
       controllerRef.current?.destroy();
       controllerRef.current = null;
     };
   }, []);
 
   const startMusicOnce = (controller: SpotifyController) => {
-    if (startedRef.current) return;
-    startedRef.current = true;
+    if (startedRef.current || attemptingRef.current) return;
+    attemptingRef.current = true;
     try {
-      // Sempre posiciona a faixa no começo e toca apenas uma vez.
-      controller.seek?.(0);
+      // A faixa recém-carregada já começa no início; play é chamado diretamente no gesto.
       controller.play?.();
-      window.setTimeout(() => {
-        try {
-          controller.pause();
-        } catch {
-          // O player pode já ter sido encerrado.
-        }
-      }, 10_000);
+      // Se o navegador bloquear, libera nova tentativa no próximo toque.
+      retryTimerRef.current = window.setTimeout(() => {
+        if (!startedRef.current) attemptingRef.current = false;
+      }, 1_500);
     } catch {
-      // Alguns navegadores podem bloquear a reprodução incorporada.
+      attemptingRef.current = false;
     }
   };
 
   useEffect(() => {
     const tryStartFromVisitorGesture = () => {
       if (startedRef.current) return;
-      visitorInteractedRef.current = true;
       const controller = controllerRef.current;
       if (controller) startMusicOnce(controller);
     };
