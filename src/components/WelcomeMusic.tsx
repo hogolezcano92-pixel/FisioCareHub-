@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Headphones } from 'lucide-react';
 
 const TRACKS = [
   { id: '1XTfyWvUgVlZo8iVq3i9Qb', title: 'Far Away', artist: 'Serenade Studio' },
@@ -32,13 +31,9 @@ declare global {
 }
 
 export default function WelcomeMusic() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isPlayerReady, setIsPlayerReady] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [needsTap, setNeedsTap] = useState(false);
   const embedRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyController | null>(null);
-  const playbackStartedRef = useRef(false);
+  const visitorInteractedRef = useRef(false);
 
   useEffect(() => {
     if (!embedRef.current) return;
@@ -63,32 +58,19 @@ export default function WelcomeMusic() {
             'autoplay; encrypted-media; fullscreen; picture-in-picture',
           );
           controller.addListener('ready', () => {
-            setIsPlayerReady(true);
-            // Tenta iniciar automaticamente; o navegador pode exigir um gesto do visitante.
+            // Tenta autoplay. Se o navegador bloquear, a primeira interação natural
+            // do visitante com a página tentará liberar o áudio.
             try {
               controller.play?.();
             } catch {
-              // O convite de um toque será exibido caso o navegador bloqueie o áudio.
+              // Bloqueio de autoplay é esperado em alguns navegadores.
             }
-            window.setTimeout(() => {
-              if (!playbackStartedRef.current) setNeedsTap(true);
-            }, 2500);
-          });
-          controller.addListener('playback_started', () => {
-            playbackStartedRef.current = true;
-            setNeedsTap(false);
-            setIsPlaying(true);
-          });
-          controller.addListener('playback_update', (event) => {
-            const { position, isPaused } = event.data || {};
-            setIsPlaying(!isPaused);
-            if (!isPaused) {
-              playbackStartedRef.current = true;
-              setNeedsTap(false);
-            }
-            if (!isPaused && typeof position === 'number' && position >= 30000) {
-              controller.pause();
-              setIsPlaying(false);
+            if (visitorInteractedRef.current) {
+              try {
+                controller.play?.();
+              } catch {
+                // O navegador continua podendo exigir uma interação posterior.
+              }
             }
           });
         },
@@ -120,25 +102,25 @@ export default function WelcomeMusic() {
     };
   }, []);
 
-  const startMusic = () => {
-    if (!isPlayerReady || !controllerRef.current) return;
-    setHasStarted(true);
-    setNeedsTap(false);
-    try {
-      controllerRef.current.play?.();
-    } catch {
-      // Safari e Chrome podem exigir uma interação válida do visitante.
-    }
-  };
+  useEffect(() => {
+    const tryStartFromVisitorGesture = () => {
+      visitorInteractedRef.current = true;
+      try {
+        controllerRef.current?.play?.();
+      } catch {
+        // Alguns navegadores podem continuar bloqueando a reprodução incorporada.
+      }
+    };
 
-  const toggleMusic = () => {
-    if (isPlaying) {
-      controllerRef.current?.pause();
-      setIsPlaying(false);
-    } else {
-      startMusic();
-    }
-  };
+    // Sem botão: qualquer toque/clique ou tecla usado naturalmente na página
+    // pode liberar a música quando o navegador exigir interação.
+    document.addEventListener('pointerdown', tryStartFromVisitorGesture, true);
+    document.addEventListener('keydown', tryStartFromVisitorGesture, true);
+    return () => {
+      document.removeEventListener('pointerdown', tryStartFromVisitorGesture, true);
+      document.removeEventListener('keydown', tryStartFromVisitorGesture, true);
+    };
+  }, []);
 
   const bursts = [
     { left: '16%', top: '24%', color: '#38bdf8', delay: 0 },
@@ -185,26 +167,6 @@ export default function WelcomeMusic() {
         className="pointer-events-none fixed bottom-0 left-0 h-[152px] w-[300px] overflow-hidden opacity-0"
       />
 
-      <button
-        type="button"
-        onClick={toggleMusic}
-        disabled={!isPlayerReady}
-        className="fixed bottom-5 right-4 z-[60] flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl transition hover:bg-slate-900 disabled:cursor-wait disabled:opacity-70 sm:right-6"
-        aria-label={isPlaying ? 'Pausar trilha sonora' : 'Entrar com música'}
-      >
-        <Headphones size={17} className={isPlaying ? 'text-emerald-400' : 'text-sky-300'} />
-        <span>
-          {!isPlayerReady
-            ? 'Preparando música...'
-            : isPlaying
-              ? 'Pausar trilha sonora'
-              : needsTap
-                ? 'Toque para ativar o som'
-                : hasStarted
-                  ? 'Tentar música novamente'
-                  : 'Preparando experiência sonora...'}
-        </span>
-      </button>
     </>
   );
 }
