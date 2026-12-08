@@ -42,6 +42,7 @@ import PhysioHighlight from '../components/PhysioHighlight';
 import { AnimatedBackground } from '../components/AnimatedBackground';
 import FloatingHelpMenu from '../components/FloatingHelpMenu';
 import StoryRail from '../components/FisioStories/StoryRail';
+import WelcomeMusic from '../components/WelcomeMusic';
 
 interface Professional {
   id: string;
@@ -1985,6 +1986,7 @@ export default function Home() {
         </div>
       </section>
       <FloatingHelpMenu />
+      <WelcomeMusic />
     </div>
   );
 }
