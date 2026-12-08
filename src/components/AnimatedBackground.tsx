@@ -78,7 +78,7 @@ export const AnimatedBackground: React.FC = () => {
   }, [prefersReducedMotion]);
 
   return (
-    <div className="fixed inset-0 -z-10 bg-[#0B0F19] overflow-hidden pointer-events-none">
+    <div className="fixed inset-0 z-0 bg-[#0B0F19] overflow-hidden pointer-events-none">
       {/* Background Blobs */}
       <div className="absolute inset-0">
         {/* Blob 1: Violet */}
