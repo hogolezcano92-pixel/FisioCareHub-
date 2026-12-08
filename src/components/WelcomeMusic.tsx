@@ -11,6 +11,7 @@ type SpotifyController = {
   play?: () => void;
   pause: () => void;
   seek?: (seconds: number) => void;
+  restart?: () => void;
   destroy: () => void;
   addListener: (event: string, callback: (event: any) => void) => void;
 };
@@ -126,8 +127,14 @@ export default function WelcomeMusic() {
     if (startedRef.current || attemptingRef.current) return;
     attemptingRef.current = true;
     try {
-      // A faixa recém-carregada já começa no início; play é chamado diretamente no gesto.
-      controller.play?.();
+      // O restart() do Spotify reinicia a faixa no 0:00 e inicia a reprodução.
+      // Mantemos o fallback seek + play para versões antigas da API.
+      if (controller.restart) {
+        controller.restart();
+      } else {
+        controller.seek?.(0);
+        controller.play?.();
+      }
       // Se o navegador bloquear, libera nova tentativa no próximo toque.
       retryTimerRef.current = window.setTimeout(() => {
         if (!startedRef.current) attemptingRef.current = false;
