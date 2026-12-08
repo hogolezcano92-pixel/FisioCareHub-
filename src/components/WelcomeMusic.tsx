@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Headphones, Music2, X, Sparkles } from 'lucide-react';
+import { Headphones, Sparkles } from 'lucide-react';
 import Logo from './Logo';
 
 const TRACKS = [
@@ -33,16 +33,16 @@ declare global {
 }
 
 export default function WelcomeMusic() {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [showIntro, setShowIntro] = useState(true);
   const [selectedTrack, setSelectedTrack] = useState(TRACKS[0]);
   const [isReady, setIsReady] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
   const [hasPausedAtLimit, setHasPausedAtLimit] = useState(false);
   const embedRef = useRef<HTMLDivElement>(null);
   const controllerRef = useRef<SpotifyController | null>(null);
   const selectedTrackRef = useRef(selectedTrack);
   const startedRef = useRef(false);
+  const playRequestedRef = useRef(false);
 
   useEffect(() => {
     selectedTrackRef.current = selectedTrack;
@@ -51,13 +51,12 @@ export default function WelcomeMusic() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setShowIntro(false);
-      if (!startedRef.current) setIsOpen(false);
     }, 4600);
     return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (!isOpen || !embedRef.current) return;
+    if (!embedRef.current) return;
 
     let cancelled = false;
     let script = document.querySelector<HTMLScriptElement>('script[data-fch-spotify-iframe]');
@@ -80,18 +79,25 @@ export default function WelcomeMusic() {
           controllerRef.current = controller;
           controller.addListener('ready', () => {
             setIsReady(true);
-            // Tentativa automática: o navegador pode exigir interação do visitante.
-            try { controller.play?.(); } catch { /* bloqueio de autoplay é esperado em alguns navegadores */ }
+            // Tenta iniciar automaticamente; alguns navegadores exigem um toque do visitante.
+            if (playRequestedRef.current) {
+              try { controller.play?.(); } catch { /* o navegador pode bloquear */ }
+            } else {
+              try { controller.play?.(); } catch { /* autoplay é opcional */ }
+            }
           });
           controller.addListener('playback_started', () => {
             startedRef.current = true;
-            setHasStarted(true);
+            playRequestedRef.current = false;
+            setIsPlaying(true);
           });
           controller.addListener('playback_update', (event) => {
             const { position, isPaused } = event.data || {};
+            setIsPlaying(!isPaused);
             if (!isPaused && typeof position === 'number' && position >= 30000) {
               controller.pause();
               setHasPausedAtLimit(true);
+              setIsPlaying(false);
             }
           });
         },
@@ -122,18 +128,30 @@ export default function WelcomeMusic() {
       controllerRef.current = null;
       setIsReady(false);
     };
-  }, [isOpen]);
+  }, []);
+
+  const startMusic = () => {
+    playRequestedRef.current = true;
+    setHasPausedAtLimit(false);
+    try {
+      controllerRef.current?.play?.();
+    } catch {
+      // Alguns navegadores podem bloquear a reprodução automática.
+    }
+  };
 
   const enterWithMusic = () => {
     setShowIntro(false);
-    setIsOpen(true);
-    try { controllerRef.current?.play?.(); } catch { /* Spotify pode exigir toque no próprio player */ }
+    startMusic();
   };
 
-  const chooseTrack = (track: (typeof TRACKS)[number]) => {
-    setSelectedTrack(track);
-    setHasPausedAtLimit(false);
-    controllerRef.current?.loadUri(`spotify:track:${track.id}`);
+  const toggleMusic = () => {
+    if (isPlaying) {
+      controllerRef.current?.pause();
+      setIsPlaying(false);
+    } else {
+      startMusic();
+    }
   };
 
   return (
@@ -233,75 +251,22 @@ export default function WelcomeMusic() {
         )}
       </AnimatePresence>
 
-      <div className="fixed bottom-5 right-4 z-[120] sm:right-6">
-        {isOpen ? (
-          <section
-            aria-label="Trilha sonora do FisioCareHub"
-            className="w-[min(360px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur-xl"
-          >
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-                  <Music2 size={18} />
-                </span>
-                <div>
-                  <p className="text-sm font-bold">Trilha sonora</p>
-                  <p className="text-[11px] text-slate-400">Uma pausa musical de 30 segundos</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Fechar player"
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-white/10 hover:text-white"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="mb-3 grid grid-cols-2 gap-2">
-              {TRACKS.map((track) => (
-                <button
-                  key={track.id}
-                  type="button"
-                  onClick={() => chooseTrack(track)}
-                  className={`rounded-xl border px-3 py-2 text-left transition ${
-                    selectedTrack.id === track.id
-                      ? 'border-emerald-400/60 bg-emerald-400/10'
-                      : 'border-white/10 bg-white/5 hover:bg-white/10'
-                  }`}
-                >
-                  <span className="block text-xs font-semibold">{track.title}</span>
-                  <span className="mt-1 block text-[10px] text-slate-400">{track.artist}</span>
-                </button>
-              ))}
-            </div>
-
-            <div ref={embedRef} className="min-h-[152px] overflow-hidden rounded-xl bg-slate-900" />
-            {!isReady && <p className="mt-2 text-center text-[11px] text-slate-400">Conectando ao Spotify…</p>}
-            {hasPausedAtLimit && (
-              <p className="mt-2 text-center text-[11px] text-emerald-300">
-                Reprodução pausada após 30 segundos.
-              </p>
-            )}
-            {!hasStarted && (
-              <p className="mt-2 text-center text-[10px] leading-relaxed text-slate-500">
-                Se o áudio não iniciar sozinho, toque em reproduzir no Spotify.
-              </p>
-            )}
-          </section>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl transition hover:bg-slate-900"
-            aria-label="Abrir trilha sonora"
-          >
-            <Headphones size={17} className="text-emerald-400" />
-            <span>Ouvir trilha sonora</span>
-          </button>
-        )}
-      </div>
+      <div
+        ref={embedRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 left-0 -z-10 h-[152px] w-[300px] overflow-hidden opacity-0"
+      />
+      {!showIntro && (
+        <button
+          type="button"
+          onClick={toggleMusic}
+          className="fixed bottom-5 right-4 z-[120] flex items-center gap-2 rounded-full border border-white/10 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-xl backdrop-blur-xl transition hover:bg-slate-900 sm:right-6"
+          aria-label={isPlaying ? "Pausar trilha sonora" : "Tocar trilha sonora"}
+        >
+          <Headphones size={17} className="text-emerald-400" />
+          <span>{isPlaying ? "Pausar trilha sonora" : "Tocar trilha sonora"}</span>
+        </button>
+      )}
     </>
   );
 }
